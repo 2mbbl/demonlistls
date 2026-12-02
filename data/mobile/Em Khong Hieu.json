@@ -30,6 +30,12 @@
             "link": "https://www.youtube.com/watch?v=awtH4B9lJrY",
             "percent": 100,
             "hz": 60
+        },
+        {
+            "user": "Eggie",
+            "link": "https://www.youtube.com/watch?v=2_YUxgl-6_E",
+            "percent": 100,
+            "hz": 120
         }
     ]
 }
