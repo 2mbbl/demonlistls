@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js';
+import { fetchLeaderboard, fetchWards } from '../content.js';
 import { localize } from '../util.js';
 
 import Spinner from '../components/Spinner.js';
@@ -20,6 +20,7 @@ export default {
         selected: 0,
         err: [],
         search: '',
+        getWard: () => undefined,
     }),
     template: `
         <main v-if="loading">
@@ -64,7 +65,7 @@ export default {
                 <div class="player-container">
                     <div class="player" v-if="entry">
                         <h1>#{{ selected + 1 }} {{ entry.user }}</h1>
-                        <h3>{{ localize(entry.total) }}</h3>
+                        <h3>{{ localize(entry.total) }}<template v-if="getWard(entry.user)"> - {{ getWard(entry.user) }}</template></h3>
                         <h2 v-if="entry.verified.length > 0">Verifier/First Victor ({{ entry.verified.length}})</h2>
                         <table class="table">
                             <tr v-for="score in entry.verified">
@@ -134,7 +135,12 @@ export default {
         },
     },
     async mounted() {
-        const [leaderboard, err] = await fetchLeaderboard(this.mode);
+        // Challenge List không có xếp hạng Xã/Phường
+        const [[leaderboard, err], wards] = await Promise.all([
+            fetchLeaderboard(this.mode),
+            this.mode === 'challenge' ? null : fetchWards(this.mode),
+        ]);
+        if (wards) this.getWard = wards.getWard;
         this.leaderboard = leaderboard;
         this.err = err;
         // Hide loading spinner
