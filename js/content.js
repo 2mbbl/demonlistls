@@ -253,3 +253,73 @@ export async function fetchCreators(mode = 'challenge') {
         errs,
     ];
 }
+
+const nameKey = (name) => String(name).normalize('NFC').trim().toLowerCase();
+
+/**
+ * Đọc danh sách Xã/Phường trong <thư mục list>/xa-phuong/.
+ * Mỗi player chỉ thuộc 1 Xã/Phường: nếu bị ghi 2 nơi thì tính cho nơi đứng trước trong _list.json.
+ */
+export async function fetchWards(mode = 'main') {
+    const base = `${listDirs[mode] ?? listDirs.main}/xa-phuong`;
+    const wards = [];
+    const errs = [];
+    const wardOf = new Map(); // tên player (chữ thường) -> tên Xã/Phường
+    try {
+        const files = await (await fetch(`${base}/_list.json`)).json();
+        const results = await Promise.all(
+            files.map(async (file) => {
+                try {
+                    const ward = await (await fetch(`${base}/${file}.json`)).json();
+                    if (!ward.name || !Array.isArray(ward.players)) throw new Error();
+                    return ward;
+                } catch {
+                    errs.push(`không đọc được ${file}.json`);
+                    return null;
+                }
+            }),
+        );
+        results.filter(Boolean).forEach(({ name, players }) => {
+            const members = [];
+            players.forEach((player) => {
+                const key = nameKey(player);
+                if (!key) return;
+                if (!wardOf.has(key)) {
+                    wardOf.set(key, name);
+                    members.push(String(player).trim());
+                } else if (wardOf.get(key) !== name) {
+                    errs.push(`${player} bị ghi ở cả ${wardOf.get(key)} và ${name}`);
+                }
+            });
+            wards.push({ name, members });
+        });
+    } catch {
+        errs.push('không đọc được xa-phuong/_list.json');
+    }
+    return { wards, errs, getWard: (user) => wardOf.get(nameKey(user)) };
+}
+
+/** Điểm 1 Xã/Phường = tổng điểm của các player thuộc Xã/Phường đó */
+export async function fetchWardRanking(mode = 'main') {
+    const [[leaderboard, levelErrs], { wards, errs }] = await Promise.all([
+        fetchLeaderboard(mode),
+        fetchWards(mode),
+    ]);
+    const players = new Map(leaderboard.map((p) => [nameKey(p.user), p]));
+    const ranking = wards.map(({ name, members }) => {
+        const list = members
+            .map((member) => {
+                const found = players.get(nameKey(member));
+                return {
+                    user: found?.user ?? member,
+                    total: found?.total ?? 0,
+                    rank: found ? leaderboard.indexOf(found) + 1 : null,
+                };
+            })
+            .sort((a, b) => b.total - a.total);
+        const total = round(list.reduce((sum, p) => sum + p.total, 0));
+        return { name, total, players: list };
+    });
+    ranking.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'vi'));
+    return [ranking, [...levelErrs, ...errs]];
+}
