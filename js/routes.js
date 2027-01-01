@@ -2,6 +2,7 @@ import List from './pages/List.js';
 import Leaderboard from './pages/Leaderboard.js';
 import Roulette from './pages/Roulette.js';
 import Creators from './pages/Creators.js';
+import Wards from './pages/Wards.js';
 
 // Mobile List / Challenge List (và Leaderboard của chúng) dùng lại code của List / Leaderboard.
 // Mỗi bản là một component riêng (object khác nhau) để khi chuyển tab,
@@ -12,8 +13,11 @@ const ChallengeList = { ...List, name: 'ChallengeList' };
 const ChallengeLeaderboard = { ...Leaderboard, name: 'ChallengeLeaderboard' };
 
 const ChallengeCreators = { ...Creators, name: 'ChallengeCreators' };
+const MobileWards = { ...Wards, name: 'MobileWards' };
 
 export default [
+    { path: '/wards', component: Wards, props: { mode: 'main' } },
+    { path: '/mobile-wards', component: MobileWards, props: { mode: 'mobile' } },
     { path: '/', component: List, props: { mode: 'main' } },
     { path: '/leaderboard', component: Leaderboard, props: { mode: 'main' } },
     { path: '/mobile', component: MobileList, props: { mode: 'mobile' } },
