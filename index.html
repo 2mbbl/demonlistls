@@ -42,7 +42,7 @@
                 <img src="/assets/logo.png" alt="GDLS Demonlist" class="logo__img" />
                 <div class="logo__text">
                     <h2>DLLS</h2>
-                    <span class="logo__badge">v1.0.4</span>
+                    <span class="logo__badge">v1.0.5</span>
                 </div>
             </div>
             <nav class="nav">
@@ -67,6 +67,13 @@
                     <div class="nav__menu" v-show="store.openMenu === group.key">
                         <router-link class="nav__menu-item" :to="group.board">
                             <span class="type-label-lg">Leaderboard</span>
+                        </router-link>
+                        <router-link
+                            v-if="group.wards"
+                            class="nav__menu-item"
+                            :to="group.wards"
+                        >
+                            <span class="type-label-lg">Xếp hạng Xã/Phường</span>
                         </router-link>
                         <router-link
                             v-if="group.creators"
