@@ -18,12 +18,13 @@ export const store = Vue.reactive({
 
 // 3 list chính, mỗi list có 1 mũi tên mở ra Leaderboard của list đó
 const navGroups = [
-    { key: 'main', label: 'List', list: '/', board: '/leaderboard' },
+    { key: 'main', label: 'List', list: '/', board: '/leaderboard', wards: '/wards' },
     {
         key: 'mobile',
         label: 'Mobile List',
         list: '/mobile',
         board: '/mobile-leaderboard',
+        wards: '/mobile-wards',
     },
     {
         key: 'challenge',
@@ -42,7 +43,8 @@ const app = Vue.createApp({
             return (
                 path === group.list ||
                 path === group.board ||
-                path === group.creators
+                path === group.creators ||
+                path === group.wards
             );
         },
     },
