@@ -1,17 +1,12 @@
 {
-    "id": "IDLVL",
-    "name": "NameLVL",
-    "creators": ["CreatorLVL"],
-    "verifier": "NGUOICHOI",  
-    "verification": "LinkYT", 
+    "id": "113609520",
+    "name": "Rupture",
+    "creators": ["Cinemat"],
+    "verifier": "MioTakamiya",  
+    "verification": "https://www.youtube.com/watch?v=gLlwslqKvQc", 
     "percentToQualify": 100, 
     "password": "IDK", 
     "records": [
-        {
-            "user": "NameUSER",
-            "link": "LinkYT", 
-            "percent": 100, 
-            "hz": 240 
-        }
+
     ]
 }
